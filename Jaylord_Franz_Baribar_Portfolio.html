@@ -1,0 +1,1294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Jaylord Franz Baribar — SMM Virtual Assistant</title>
+<link href="https://fonts.googleapis.com/css2?family=Boogaloo&family=Fredoka+One&family=Space+Grotesk:wght@300;400;500;600;700&family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<style>
+:root {
+  --pink: #FF69B4;
+  --yellow: #FFE135;
+  --lavender: #C8A4FF;
+  --baby-blue: #A8D8FF;
+  --coral: #FF6B6B;
+  --chrome: #F0F0F0;
+  --hot-pink: #FF1493;
+  --neon-green: #39FF14;
+  --deep-purple: #6B21A8;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+
+/* CUSTOM CURSOR */
+*, *::before, *::after { cursor: none !important; }
+#cursor { position: fixed; width: 20px; height: 20px; pointer-events: none; z-index: 99999; transform: translate(-50%,-50%); }
+.cursor-star { position: fixed; pointer-events: none; z-index: 99998; font-size: 14px; animation: starFade 0.8s forwards; }
+@keyframes starFade { 0%{opacity:1;transform:scale(1) rotate(0deg);} 100%{opacity:0;transform:scale(0) rotate(180deg);} }
+
+/* LOADING SCREEN */
+#loading-screen {
+  position: fixed; inset: 0; background: #000;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  z-index: 99997; font-family: 'Courier Prime', monospace;
+  color: var(--neon-green);
+}
+#loading-screen .boot-logo { font-size: clamp(24px,5vw,42px); color: var(--pink); text-shadow: 0 0 20px var(--pink); margin-bottom: 20px; font-family: 'Fredoka One', sans-serif; letter-spacing: 4px; }
+#loading-screen .boot-text { font-size: 13px; color: #aaa; margin-bottom: 30px; letter-spacing: 2px; }
+#loading-screen .progress-bar { width: 300px; height: 20px; border: 2px solid var(--neon-green); background: #000; position: relative; }
+#loading-screen .progress-fill { height: 100%; background: var(--neon-green); width: 0%; transition: width 2s ease; box-shadow: 0 0 10px var(--neon-green); }
+#loading-screen .loading-text { font-size: 11px; color: var(--yellow); margin-top: 10px; animation: blink 0.8s infinite; }
+@keyframes blink { 0%,100%{opacity:1;} 50%{opacity:0;} }
+#loading-screen .sys-lines { font-size: 10px; color: #555; margin-top: 20px; text-align: left; width: 300px; }
+#loading-screen .sys-lines div { margin: 3px 0; animation: fadeInLine 0.3s forwards; opacity: 0; }
+
+/* MARQUEE */
+#marquee-wrap {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+  background: #000; border-bottom: 2px solid var(--pink);
+  overflow: hidden; height: 32px; display: flex; align-items: center;
+}
+.marquee-inner {
+  display: flex; white-space: nowrap; animation: marqueeScroll 20s linear infinite;
+}
+.marquee-inner span {
+  font-family: 'Fredoka One', sans-serif; font-size: 13px; color: var(--yellow);
+  padding: 0 20px; letter-spacing: 2px; text-shadow: 0 0 8px var(--yellow);
+}
+.marquee-inner span.sep { color: var(--pink); }
+@keyframes marqueeScroll { from{transform:translateX(0);} to{transform:translateX(-50%);} }
+
+/* NAV */
+#navbar {
+  position: fixed; top: 32px; left: 0; right: 0; z-index: 999;
+  padding: 12px 40px; display: flex; align-items: center; justify-content: space-between;
+  background: rgba(0,0,0,0.85); backdrop-filter: blur(10px);
+  border-bottom: 2px solid var(--pink); transition: all 0.3s;
+}
+#navbar.shrunk { padding: 8px 40px; }
+#navbar .nav-logo {
+  font-family: 'Fredoka One', sans-serif; font-size: 22px; color: var(--pink);
+  text-shadow: 0 0 15px var(--pink); letter-spacing: 2px;
+}
+#navbar nav a {
+  color: var(--chrome); font-family: 'Space Grotesk', sans-serif; font-size: 13px;
+  font-weight: 600; text-decoration: none; margin: 0 14px; letter-spacing: 1px;
+  padding: 5px 12px; border-radius: 20px; border: 1px solid transparent;
+  transition: all 0.3s; text-transform: uppercase;
+}
+#navbar nav a:hover {
+  border-color: var(--pink); color: var(--pink);
+  text-shadow: 0 0 8px var(--pink); background: rgba(255,105,180,0.1);
+}
+.hamburger { display: none; flex-direction: column; gap: 5px; cursor: pointer !important; }
+.hamburger span { width: 24px; height: 2px; background: var(--pink); display: block; }
+#mobile-nav {
+  display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(0,0,0,0.97); z-index: 9998; flex-direction: column;
+  align-items: center; justify-content: center; gap: 30px;
+}
+#mobile-nav.open { display: flex; }
+#mobile-nav a {
+  color: var(--chrome); font-family: 'Fredoka One', sans-serif; font-size: 28px;
+  text-decoration: none; text-transform: uppercase; letter-spacing: 3px;
+  padding: 10px 30px; border: 2px solid var(--pink); border-radius: 30px;
+  transition: all 0.3s;
+}
+#mobile-nav a:hover { background: var(--pink); color: #000; }
+#mobile-nav .close-btn { position: absolute; top: 80px; right: 30px; font-size: 36px; color: var(--pink); cursor: pointer !important; }
+
+/* BODY */
+body {
+  background: #000; overflow-x: hidden;
+  font-family: 'Space Grotesk', sans-serif;
+}
+
+/* STAR DIVIDERS */
+.star-divider {
+  text-align: center; padding: 20px; font-size: 22px;
+  animation: starPulse 2s ease-in-out infinite;
+  color: var(--pink); letter-spacing: 10px;
+}
+@keyframes starPulse { 0%,100%{text-shadow:0 0 5px var(--pink);} 50%{text-shadow:0 0 20px var(--pink), 0 0 40px var(--lavender);} }
+
+/* HERO */
+#hero {
+  min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  position: relative; overflow: hidden; padding-top: 80px;
+  background: #000;
+}
+.hero-bg {
+  position: absolute; inset: 0;
+  background: radial-gradient(ellipse at 20% 50%, rgba(255,105,180,0.15) 0%, transparent 50%),
+              radial-gradient(ellipse at 80% 20%, rgba(200,164,255,0.15) 0%, transparent 50%),
+              radial-gradient(ellipse at 50% 80%, rgba(255,225,53,0.1) 0%, transparent 50%);
+  animation: heroGradient 8s ease-in-out infinite alternate;
+}
+@keyframes heroGradient {
+  0%{background:radial-gradient(ellipse at 20% 50%, rgba(255,105,180,0.2) 0%, transparent 50%), radial-gradient(ellipse at 80% 20%, rgba(200,164,255,0.2) 0%, transparent 50%);}
+  100%{background:radial-gradient(ellipse at 80% 50%, rgba(255,225,53,0.15) 0%, transparent 50%), radial-gradient(ellipse at 20% 80%, rgba(168,216,255,0.2) 0%, transparent 50%);}
+}
+
+/* SPINNING CD */
+.spinning-cd {
+  position: absolute; width: 200px; height: 200px; border-radius: 50%;
+  background: conic-gradient(from 0deg, #FF69B4, #FFE135, #C8A4FF, #A8D8FF, #FF6B6B, #FF69B4);
+  animation: spinCD 4s linear infinite; opacity: 0.3;
+  box-shadow: 0 0 40px rgba(255,105,180,0.5);
+}
+.spinning-cd::after {
+  content: ''; position: absolute; width: 60px; height: 60px;
+  background: #111; border-radius: 50%; top: 50%; left: 50%;
+  transform: translate(-50%,-50%);
+}
+@keyframes spinCD { from{transform:rotate(0deg);} to{transform:rotate(360deg);} }
+
+/* DISCO BALL */
+.disco-ball {
+  position: absolute; width: 100px; height: 100px; border-radius: 50%;
+  background: #ddd;
+  box-shadow: inset -10px -10px 20px rgba(0,0,0,0.5);
+  animation: discoBall 3s ease-in-out infinite;
+  overflow: hidden;
+}
+.disco-ball::before {
+  content: ''; position: absolute; inset: 0; border-radius: 50%;
+  background: repeating-conic-gradient(
+    rgba(255,255,255,0.8) 0deg 10deg,
+    rgba(200,164,255,0.6) 10deg 20deg,
+    rgba(255,225,53,0.6) 20deg 30deg,
+    rgba(255,105,180,0.6) 30deg 40deg
+  );
+  animation: discoSpin 1s linear infinite;
+}
+@keyframes discoBall { 0%,100%{transform:translateY(0) scale(1);} 50%{transform:translateY(-15px) scale(1.05);} }
+@keyframes discoSpin { from{transform:rotate(0deg);} to{transform:rotate(360deg);} }
+
+/* CHROME STARS */
+.chrome-star {
+  position: absolute; font-size: 30px; color: var(--yellow);
+  text-shadow: 0 0 10px var(--yellow), 0 0 20px var(--pink);
+  animation: chromeSpin 3s linear infinite;
+}
+@keyframes chromeSpin { 0%{transform:rotate(0deg) scale(1);} 50%{transform:rotate(180deg) scale(1.3);} 100%{transform:rotate(360deg) scale(1);} }
+
+/* FLOATING ORBS */
+.orb {
+  position: absolute; border-radius: 50%;
+  animation: floatOrb 6s ease-in-out infinite;
+  filter: blur(1px);
+}
+@keyframes floatOrb {
+  0%,100%{transform:translateY(0) scale(1); opacity:0.6;}
+  50%{transform:translateY(-30px) scale(1.1); opacity:0.9;}
+}
+
+.hero-content { position: relative; z-index: 10; text-align: center; max-width: 900px; padding: 0 20px; }
+.hero-tag {
+  display: inline-block; background: rgba(255,105,180,0.15); border: 1px solid var(--pink);
+  color: var(--pink); font-family: 'Courier Prime', monospace; font-size: 12px;
+  padding: 6px 16px; border-radius: 20px; margin-bottom: 20px; letter-spacing: 3px;
+  animation: tagGlow 2s ease-in-out infinite;
+}
+@keyframes tagGlow { 0%,100%{box-shadow:0 0 5px rgba(255,105,180,0.3);} 50%{box-shadow:0 0 15px rgba(255,105,180,0.7);} }
+
+.hero-name {
+  font-family: 'Fredoka One', sans-serif;
+  font-size: clamp(36px, 8vw, 90px);
+  line-height: 1.1;
+  background: linear-gradient(90deg, #FF69B4, #FFE135, #C8A4FF, #A8D8FF, #FF6B6B, #FF69B4);
+  background-size: 300% auto;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  animation: rainbowShift 3s linear infinite;
+  margin-bottom: 16px;
+}
+@keyframes rainbowShift { 0%{background-position:0% 50%;} 100%{background-position:300% 50%;} }
+
+.hero-tagline {
+  font-family: 'Space Grotesk', sans-serif; font-size: clamp(16px,3vw,28px);
+  color: var(--chrome); margin-bottom: 10px; min-height: 40px;
+  text-shadow: 0 0 20px rgba(255,255,255,0.3);
+}
+.hero-sub {
+  color: #888; font-size: 14px; margin-bottom: 40px; font-family: 'Courier Prime', monospace;
+  letter-spacing: 2px;
+}
+.hero-cta {
+  display: inline-block; padding: 16px 50px; font-family: 'Fredoka One', sans-serif;
+  font-size: 20px; border-radius: 50px; text-decoration: none; cursor: pointer !important;
+  background: linear-gradient(135deg, var(--pink), var(--lavender));
+  color: #fff; border: none; letter-spacing: 2px;
+  box-shadow: 0 0 30px rgba(255,105,180,0.5), 0 0 60px rgba(255,105,180,0.2);
+  transition: all 0.3s; position: relative; overflow: hidden;
+  animation: ctaPulse 2s ease-in-out infinite;
+}
+.hero-cta:hover {
+  transform: scale(1.05);
+  box-shadow: 0 0 50px rgba(255,105,180,0.8), 0 0 100px rgba(200,164,255,0.4);
+}
+@keyframes ctaPulse { 0%,100%{box-shadow:0 0 30px rgba(255,105,180,0.5), 0 0 60px rgba(255,105,180,0.2);} 50%{box-shadow:0 0 50px rgba(255,105,180,0.8), 0 0 80px rgba(200,164,255,0.4);} }
+
+/* CONFETTI */
+.confetti-piece {
+  position: fixed; width: 8px; height: 8px; border-radius: 2px;
+  pointer-events: none; z-index: 99996;
+  animation: confettiFall 1.5s forwards;
+}
+@keyframes confettiFall {
+  0%{transform:translateY(-10px) rotate(0deg); opacity:1;}
+  100%{transform:translateY(300px) rotate(720deg); opacity:0;}
+}
+
+/* SECTION BASE */
+section { padding: 80px 20px; position: relative; }
+.section-inner { max-width: 1200px; margin: 0 auto; }
+.section-title {
+  font-family: 'Fredoka One', sans-serif; font-size: clamp(32px,6vw,64px);
+  text-align: center; margin-bottom: 60px; position: relative;
+}
+.neon-pink {
+  color: var(--pink);
+  text-shadow: 0 0 20px var(--pink), 0 0 40px var(--pink), 0 0 80px rgba(255,105,180,0.5);
+}
+.neon-yellow {
+  color: var(--yellow);
+  text-shadow: 0 0 20px var(--yellow), 0 0 40px var(--yellow), 0 0 80px rgba(255,225,53,0.5);
+}
+.neon-lavender {
+  color: var(--lavender);
+  text-shadow: 0 0 20px var(--lavender), 0 0 40px var(--lavender);
+}
+
+/* SCROLL REVEAL */
+.reveal { opacity: 0; transform: translateY(40px); transition: all 0.7s cubic-bezier(0.16,1,0.3,1); }
+.reveal.visible { opacity: 1; transform: translateY(0); }
+
+/* ABOUT */
+#about { background: #050505; }
+.xp-window {
+  max-width: 750px; margin: 0 auto; border-radius: 8px; overflow: hidden;
+  box-shadow: 0 0 60px rgba(255,105,180,0.3), 8px 8px 0 var(--pink);
+  border: 3px solid #4a90d9;
+}
+.xp-titlebar {
+  background: linear-gradient(90deg, #0a246a, #3a6ea5);
+  padding: 6px 10px; display: flex; align-items: center; justify-content: space-between;
+}
+.xp-titlebar span { color: #fff; font-family: 'Courier Prime', monospace; font-size: 13px; font-weight: bold; }
+.xp-buttons { display: flex; gap: 4px; }
+.xp-btn {
+  width: 18px; height: 18px; border-radius: 3px; display: flex; align-items: center;
+  justify-content: center; font-size: 10px; font-weight: bold; color: #000; cursor: pointer !important;
+}
+.xp-minimize { background: linear-gradient(135deg, #f9c900, #e5a000); }
+.xp-maximize { background: linear-gradient(135deg, #00ca28, #007a00); }
+.xp-close { background: linear-gradient(135deg, #ff4242, #c40000); }
+.xp-body {
+  background: #ece9d8; padding: 30px;
+  font-family: 'Space Grotesk', sans-serif; color: #111;
+}
+.about-name-xp {
+  font-family: 'Fredoka One', sans-serif; font-size: 28px;
+  color: #0a246a; margin-bottom: 5px;
+}
+.about-role-xp { color: #666; font-size: 14px; margin-bottom: 20px; font-style: italic; }
+.about-bio { font-size: 14px; line-height: 1.7; color: #333; margin-bottom: 20px; }
+.about-skills { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
+.xp-badge {
+  background: linear-gradient(135deg, #0a246a, #3a6ea5); color: #fff;
+  padding: 4px 12px; border-radius: 4px; font-size: 12px; font-family: 'Courier Prime', monospace;
+}
+.download-cv-btn {
+  display: inline-flex; align-items: center; gap: 8px; background: linear-gradient(135deg, #0a246a, #3a6ea5);
+  color: #fff; padding: 10px 24px; border-radius: 6px; font-family: 'Courier Prime', monospace;
+  font-size: 14px; text-decoration: none; border: 2px solid #fff;
+  box-shadow: 3px 3px 0 #000; transition: all 0.2s;
+}
+.download-cv-btn:hover { transform: translate(-2px,-2px); box-shadow: 5px 5px 0 #000; }
+
+/* SERVICES */
+#services { background: #080808; }
+.services-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 24px; }
+.service-card {
+  background: rgba(255,255,255,0.03); border: 1px solid rgba(255,105,180,0.3);
+  border-radius: 16px; padding: 32px 24px; text-align: center; position: relative;
+  overflow: hidden; transition: all 0.4s; cursor: pointer !important;
+  box-shadow: 4px 4px 0 rgba(255,105,180,0.3);
+}
+.service-card::before {
+  content: ''; position: absolute; inset: 0;
+  background: linear-gradient(135deg, rgba(255,105,180,0.05), rgba(200,164,255,0.05));
+  opacity: 0; transition: opacity 0.4s;
+}
+.service-card:hover { transform: translateY(-8px) rotateX(5deg); border-color: var(--pink); box-shadow: 0 0 30px rgba(255,105,180,0.4), 8px 8px 0 var(--pink); }
+.service-card:hover::before { opacity: 1; }
+.service-icon { font-size: 48px; margin-bottom: 16px; display: block; animation: iconBounce 2s ease-in-out infinite; }
+@keyframes iconBounce { 0%,100%{transform:translateY(0);} 50%{transform:translateY(-8px);} }
+.service-card h3 { font-family: 'Fredoka One', sans-serif; font-size: 20px; color: var(--pink); margin-bottom: 10px; }
+.service-card p { color: #999; font-size: 13px; line-height: 1.6; }
+
+/* PROJECTS */
+#projects { background: #050505; }
+.projects-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 28px; }
+.project-card {
+  position: relative; border-radius: 16px; overflow: hidden; cursor: pointer !important;
+  transition: all 0.4s; border: 2px solid transparent;
+  background: linear-gradient(#050505, #050505) padding-box,
+              conic-gradient(from 0deg, var(--pink), var(--yellow), var(--lavender), var(--baby-blue), var(--pink)) border-box;
+  animation: holoBorder 4s linear infinite;
+}
+@keyframes holoBorder {
+  0%{border-image:conic-gradient(from 0deg, var(--pink), var(--yellow), var(--lavender), var(--baby-blue), var(--pink)) 1;}
+}
+.project-card-inner { padding: 28px; height: 100%; background: rgba(255,255,255,0.02); }
+.project-card:hover { transform: translateY(-10px) scale(1.02); box-shadow: 0 20px 60px rgba(255,105,180,0.4); }
+.project-card-inner::before {
+  content: ''; position: absolute; inset: 0; opacity: 0;
+  background: linear-gradient(135deg, rgba(255,105,180,0.1), rgba(200,164,255,0.1));
+  transition: opacity 0.4s;
+}
+.project-card:hover .project-card-inner::before { opacity: 1; }
+.project-num {
+  font-family: 'Fredoka One', sans-serif; font-size: 52px; color: rgba(255,105,180,0.15);
+  position: absolute; top: 10px; right: 20px;
+}
+.project-emoji { font-size: 36px; margin-bottom: 12px; display: block; }
+.project-card h3 { font-family: 'Fredoka One', sans-serif; font-size: 20px; color: var(--yellow); margin-bottom: 8px; }
+.project-card p { color: #aaa; font-size: 13px; line-height: 1.6; margin-bottom: 16px; }
+.project-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.ptag {
+  background: rgba(200,164,255,0.15); border: 1px solid rgba(200,164,255,0.3);
+  color: var(--lavender); padding: 3px 10px; border-radius: 20px; font-size: 11px;
+}
+.project-cta-hint { margin-top: 16px; color: var(--pink); font-size: 12px; font-family: 'Courier Prime', monospace; display: flex; align-items: center; gap: 6px; }
+
+/* MODAL */
+.modal-overlay {
+  position: fixed; inset: 0; background: rgba(0,0,0,0.9);
+  z-index: 9990; display: flex; align-items: center; justify-content: center;
+  padding: 20px; opacity: 0; pointer-events: none; transition: opacity 0.3s;
+  backdrop-filter: blur(10px);
+}
+.modal-overlay.open { opacity: 1; pointer-events: all; }
+.modal-box {
+  background: #0a0a0a; border-radius: 20px; max-width: 700px; width: 100%;
+  max-height: 90vh; overflow-y: auto; position: relative;
+  border: 2px solid var(--pink); box-shadow: 0 0 80px rgba(255,105,180,0.3);
+  transform: scale(0.9); transition: transform 0.3s;
+}
+.modal-overlay.open .modal-box { transform: scale(1); }
+.modal-header {
+  padding: 24px 28px; border-bottom: 1px solid rgba(255,105,180,0.2);
+  position: sticky; top: 0; background: #0a0a0a; z-index: 1;
+  display: flex; align-items: flex-start; justify-content: space-between;
+}
+.modal-header h2 { font-family: 'Fredoka One', sans-serif; font-size: 26px; color: var(--yellow); }
+.modal-close { background: none; border: none; color: #fff; font-size: 24px; cursor: pointer !important; }
+.modal-body { padding: 28px; }
+.modal-badge { display: inline-block; background: rgba(255,105,180,0.15); border: 1px solid var(--pink); color: var(--pink); padding: 4px 14px; border-radius: 20px; font-size: 12px; font-family: 'Courier Prime', monospace; margin-bottom: 20px; letter-spacing: 2px; }
+.modal-desc { color: #ccc; font-size: 14px; line-height: 1.8; margin-bottom: 24px; }
+.modal-skills { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 24px; }
+.modal-skill { background: rgba(200,164,255,0.15); border: 1px solid rgba(200,164,255,0.4); color: var(--lavender); padding: 5px 14px; border-radius: 20px; font-size: 12px; }
+.modal-btn {
+  display: inline-flex; align-items: center; gap: 8px; background: linear-gradient(135deg, var(--pink), var(--lavender));
+  color: #fff; padding: 12px 28px; border-radius: 30px; text-decoration: none;
+  font-family: 'Fredoka One', sans-serif; font-size: 16px; cursor: pointer !important;
+  box-shadow: 0 0 20px rgba(255,105,180,0.4); transition: all 0.3s; margin-right: 12px; margin-bottom: 12px;
+}
+.modal-btn:hover { transform: scale(1.05); box-shadow: 0 0 40px rgba(255,105,180,0.6); }
+
+/* POPIQUE CAROUSEL */
+.carousel { position: relative; border-radius: 12px; overflow: hidden; margin-bottom: 24px; }
+.carousel-inner { display: flex; transition: transform 0.5s ease; }
+.carousel-slide { min-width: 100%; }
+.carousel-slide img { width: 100%; height: 350px; object-fit: contain; background: #111; border-radius: 12px; }
+.carousel-nav { display: flex; justify-content: center; gap: 10px; margin-top: 12px; }
+.carousel-dot { width: 10px; height: 10px; border-radius: 50%; background: rgba(255,255,255,0.3); cursor: pointer !important; transition: all 0.3s; }
+.carousel-dot.active { background: var(--pink); box-shadow: 0 0 10px var(--pink); }
+.carousel-btn { position: absolute; top: 50%; transform: translateY(-50%); background: rgba(0,0,0,0.6); border: 1px solid var(--pink); color: var(--pink); width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer !important; z-index: 2; }
+.carousel-btn.prev { left: 10px; }
+.carousel-btn.next { right: 10px; }
+
+/* TOOLS */
+#tools { background: #080808; }
+.tools-container { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
+.tool-pill {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 10px 20px; border-radius: 50px;
+  font-family: 'Space Grotesk', sans-serif; font-size: 14px; font-weight: 600;
+  border: 2px solid; transition: all 0.3s; cursor: default;
+  opacity: 0; transform: scale(0.8);
+  animation: none;
+}
+.tool-pill.popped { animation: popIn 0.5s cubic-bezier(0.34,1.56,0.64,1) forwards; }
+@keyframes popIn { 0%{opacity:0;transform:scale(0.8);} 100%{opacity:1;transform:scale(1);} }
+.tool-pill:nth-child(odd) { border-color: var(--pink); color: var(--pink); background: rgba(255,105,180,0.08); }
+.tool-pill:nth-child(odd):hover { background: rgba(255,105,180,0.2); box-shadow: 0 0 20px rgba(255,105,180,0.3); transform: scale(1.05); }
+.tool-pill:nth-child(even) { border-color: var(--yellow); color: var(--yellow); background: rgba(255,225,53,0.08); }
+.tool-pill:nth-child(even):hover { background: rgba(255,225,53,0.2); box-shadow: 0 0 20px rgba(255,225,53,0.3); transform: scale(1.05); }
+.tool-pill:nth-child(3n) { border-color: var(--lavender); color: var(--lavender); background: rgba(200,164,255,0.08); }
+
+/* TESTIMONIALS */
+#testimonials { background: #050505; }
+.aim-window {
+  max-width: 600px; margin: 0 auto; background: #c0c0c0;
+  border: 3px solid; border-color: #fff #808080 #808080 #fff;
+  border-radius: 4px; box-shadow: 4px 4px 0 #000;
+}
+.aim-titlebar {
+  background: linear-gradient(90deg, #000080, #1084d0);
+  padding: 4px 8px; display: flex; align-items: center; gap: 8px;
+}
+.aim-titlebar img, .aim-title-icon { font-size: 14px; }
+.aim-titlebar span { color: #fff; font-family: 'Courier Prime', monospace; font-size: 13px; font-weight: bold; }
+.aim-body { background: #fff; margin: 4px; min-height: 300px; padding: 16px; border: 2px inset #808080; }
+.chat-msg { margin-bottom: 16px; display: flex; flex-direction: column; gap: 4px; }
+.chat-msg.incoming { align-items: flex-start; }
+.chat-msg.outgoing { align-items: flex-end; }
+.chat-handle { font-family: 'Courier Prime', monospace; font-size: 12px; font-weight: bold; }
+.incoming .chat-handle { color: #0000cc; }
+.outgoing .chat-handle { color: #cc0000; }
+.chat-bubble { padding: 10px 16px; border-radius: 12px; max-width: 85%; font-size: 13px; line-height: 1.6; font-family: 'Space Grotesk', sans-serif; }
+.incoming .chat-bubble { background: #e8f4ff; border: 1px solid #b3d4f5; color: #111; border-top-left-radius: 0; }
+.outgoing .chat-bubble { background: #fff0f8; border: 1px solid #f5b3d4; color: #111; border-top-right-radius: 0; }
+.stars { color: var(--yellow); font-size: 14px; margin-top: 4px; }
+.aim-toolbar { background: #c0c0c0; padding: 4px 8px; border-top: 2px solid #808080; font-family: 'Courier Prime', monospace; font-size: 11px; color: #444; display: flex; justify-content: space-between; }
+
+/* CONTACT */
+#contact { background: #080808; }
+.contact-wrapper { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: start; }
+@media (max-width: 768px) { .contact-wrapper { grid-template-columns: 1fr; } }
+.contact-info h3 { font-family: 'Fredoka One', sans-serif; font-size: 28px; color: var(--pink); margin-bottom: 20px; }
+.contact-info p { color: #aaa; font-size: 14px; line-height: 1.7; margin-bottom: 28px; }
+.contact-links { display: flex; flex-direction: column; gap: 14px; }
+.contact-link {
+  display: flex; align-items: center; gap: 14px; padding: 14px 20px;
+  background: rgba(255,255,255,0.03); border: 1px solid rgba(255,105,180,0.2);
+  border-radius: 12px; text-decoration: none; color: var(--chrome);
+  font-size: 14px; transition: all 0.3s;
+}
+.contact-link:hover { border-color: var(--pink); background: rgba(255,105,180,0.08); transform: translateX(6px); }
+.contact-link i { width: 20px; text-align: center; color: var(--pink); font-size: 18px; }
+.contact-form { display: flex; flex-direction: column; gap: 14px; }
+.contact-form input,
+.contact-form textarea {
+  background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 10px; padding: 14px 18px; color: #fff;
+  font-family: 'Space Grotesk', sans-serif; font-size: 14px;
+  resize: none; transition: border-color 0.3s;
+}
+.contact-form input:focus,
+.contact-form textarea:focus { outline: none; border-color: var(--pink); box-shadow: 0 0 10px rgba(255,105,180,0.2); }
+.contact-form textarea { height: 120px; }
+.send-btn {
+  background: linear-gradient(135deg, var(--pink), var(--lavender));
+  color: #fff; border: none; padding: 14px 32px; border-radius: 30px;
+  font-family: 'Fredoka One', sans-serif; font-size: 18px; cursor: pointer !important;
+  transition: all 0.3s; box-shadow: 0 0 20px rgba(255,105,180,0.4); align-self: flex-start;
+}
+.send-btn:hover { transform: scale(1.05); box-shadow: 0 0 40px rgba(255,105,180,0.6); }
+
+/* RIGHT CLICK MENU */
+#ctx-menu {
+  position: fixed; background: #c0c0c0; border: 2px solid;
+  border-color: #fff #808080 #808080 #fff; box-shadow: 4px 4px 0 #000;
+  z-index: 99995; display: none; min-width: 180px; font-family: 'Courier Prime', monospace; font-size: 13px;
+}
+#ctx-menu div { padding: 6px 20px; cursor: pointer !important; }
+#ctx-menu div:hover { background: #000080; color: #fff; }
+#ctx-menu hr { border: 1px solid #808080; margin: 2px 0; }
+
+/* FOOTER */
+#footer {
+  background: #000; border-top: 2px solid rgba(255,105,180,0.3);
+  padding: 48px 20px 24px; text-align: center;
+}
+.footer-name { font-family: 'Fredoka One', sans-serif; font-size: 32px; color: var(--pink); margin-bottom: 8px; text-shadow: 0 0 20px var(--pink); }
+.footer-tag { color: #666; font-family: 'Courier Prime', monospace; font-size: 12px; letter-spacing: 3px; margin-bottom: 24px; }
+.footer-socials { display: flex; justify-content: center; gap: 16px; margin-bottom: 32px; }
+.footer-socials a {
+  width: 44px; height: 44px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+  border: 1px solid rgba(255,105,180,0.4); color: var(--pink); font-size: 18px; text-decoration: none;
+  transition: all 0.3s;
+}
+.footer-socials a:hover { background: var(--pink); color: #000; box-shadow: 0 0 20px var(--pink); }
+.footer-retro { display: flex; justify-content: center; gap: 30px; font-family: 'Courier Prime', monospace; font-size: 11px; color: #555; margin-bottom: 20px; flex-wrap: wrap; gap: 10px 30px; }
+.footer-copy { color: #333; font-size: 13px; }
+.footer-copy span { color: var(--pink); }
+
+/* BUTTERFLY DIVIDER */
+.butterfly-div { text-align: center; font-size: 28px; padding: 10px; color: var(--lavender); animation: butterflyFloat 3s ease-in-out infinite; }
+@keyframes butterflyFloat { 0%,100%{transform:translateY(0) scale(1);} 50%{transform:translateY(-10px) scale(1.1);} }
+
+/* RESPONSIVE */
+@media (max-width: 768px) {
+  #navbar nav { display: none; }
+  .hamburger { display: flex; }
+  .spinning-cd { width: 100px; height: 100px; }
+  .disco-ball { width: 60px; height: 60px; }
+  .services-grid { grid-template-columns: 1fr 1fr; }
+  .projects-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 480px) {
+  .services-grid { grid-template-columns: 1fr; }
+}
+
+/* SKILL BARS */
+.skills-section { margin-top: 16px; }
+.skill-row { margin-bottom: 12px; }
+.skill-label { display: flex; justify-content: space-between; font-size: 12px; color: #777; font-family: 'Courier Prime', monospace; margin-bottom: 4px; }
+.skill-bar { height: 8px; background: rgba(255,255,255,0.07); border-radius: 4px; overflow: hidden; }
+.skill-fill { height: 100%; width: 0%; border-radius: 4px; transition: width 1.5s ease; }
+</style>
+</head>
+<body>
+
+<!-- CUSTOM CURSOR -->
+<div id="cursor">
+  <svg width="20" height="20" viewBox="0 0 20 20"><polygon points="10,0 12,8 20,8 14,13 16,20 10,15 4,20 6,13 0,8 8,8" fill="#FF69B4" style="filter:drop-shadow(0 0 5px #FF69B4)"/></svg>
+</div>
+
+<!-- LOADING SCREEN -->
+<div id="loading-screen">
+  <div class="boot-logo">★ PORTFOLIO.EXE ★</div>
+  <div class="boot-text">JAYLORD FRANZ BARIBAR // SMM VIRTUAL ASSISTANT</div>
+  <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
+  <div class="loading-text" id="loading-label">Loading... ██████░░░░ 0%</div>
+  <div class="sys-lines" id="sys-lines"></div>
+</div>
+
+<!-- RIGHT CLICK MENU -->
+<div id="ctx-menu">
+  <div onclick="ctxClose()">💾 View Source</div>
+  <div onclick="ctxClose()">⭐ Add to Favorites</div>
+  <div onclick="ctxClose()">🖼️ Set as Wallpaper</div>
+  <hr>
+  <div onclick="ctxClose()">🔄 Refresh Page</div>
+  <div onclick="ctxClose()">🖨️ Print Portfolio</div>
+  <hr>
+  <div onclick="window.open('mailto:jaylordfranz.baribar1@gmail.com')">📧 Hire Jaylord!</div>
+</div>
+
+<!-- MARQUEE -->
+<div id="marquee-wrap">
+  <div class="marquee-inner" id="marquee-inner"></div>
+</div>
+
+<!-- NAVBAR -->
+<div id="navbar">
+  <div class="nav-logo">JFB ✦</div>
+  <nav>
+    <a href="#about">About</a>
+    <a href="#services">Services</a>
+    <a href="#projects">Projects</a>
+    <a href="#tools">Tools</a>
+    <a href="#contact">Hire Me</a>
+  </nav>
+  <div class="hamburger" id="hamburger" onclick="toggleMobile()">
+    <span></span><span></span><span></span>
+  </div>
+</div>
+
+<!-- MOBILE NAV -->
+<div id="mobile-nav">
+  <div class="close-btn" onclick="toggleMobile()">✕</div>
+  <a href="#about" onclick="toggleMobile()">About</a>
+  <a href="#services" onclick="toggleMobile()">Services</a>
+  <a href="#projects" onclick="toggleMobile()">Projects</a>
+  <a href="#tools" onclick="toggleMobile()">Tools</a>
+  <a href="#testimonials" onclick="toggleMobile()">Reviews</a>
+  <a href="#contact" onclick="toggleMobile()">Hire Me</a>
+</div>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-bg"></div>
+  
+  <!-- Spinning CD -->
+  <div class="spinning-cd" style="top:10%;left:5%;"></div>
+  
+  <!-- Disco Ball -->
+  <div class="disco-ball" style="position:absolute;top:15%;right:8%;"></div>
+  
+  <!-- Chrome Stars -->
+  <div class="chrome-star" style="top:20%;left:15%;animation-duration:3s;">★</div>
+  <div class="chrome-star" style="top:70%;left:8%;animation-duration:4s;font-size:20px;">✦</div>
+  <div class="chrome-star" style="top:30%;right:12%;animation-duration:2.5s;">⭐</div>
+  <div class="chrome-star" style="top:75%;right:18%;animation-duration:3.5s;font-size:22px;">✧</div>
+  <div class="chrome-star" style="top:50%;left:4%;animation-duration:5s;font-size:16px;">★</div>
+  
+  <!-- Floating Orbs -->
+  <div class="orb" style="width:80px;height:80px;background:radial-gradient(circle, rgba(255,105,180,0.4), transparent);top:20%;left:30%;animation-duration:7s;"></div>
+  <div class="orb" style="width:120px;height:120px;background:radial-gradient(circle, rgba(200,164,255,0.3), transparent);bottom:20%;right:25%;animation-duration:9s;animation-delay:2s;"></div>
+  <div class="orb" style="width:60px;height:60px;background:radial-gradient(circle, rgba(255,225,53,0.3), transparent);top:60%;left:60%;animation-duration:6s;animation-delay:1s;"></div>
+  
+  <div class="hero-content">
+    <div class="hero-tag">✦ SMM VIRTUAL ASSISTANT ✦ CONTENT STRATEGIST ✦</div>
+    <h1 class="hero-name">Jaylord Franz Baribar</h1>
+    <div class="hero-tagline"><span id="typewriter"></span><span class="cursor-blink" style="color:var(--pink);animation:blink 0.8s infinite;">|</span></div>
+    <p class="hero-sub">TAGUIG, PHILIPPINES · DOST SCHOLAR · PUBLISHED RESEARCHER</p>
+    <button class="hero-cta" onclick="launchConfetti(this); document.getElementById('projects').scrollIntoView({behavior:'smooth'})">
+      ✨ View My Work ✨
+    </button>
+  </div>
+</section>
+
+<div class="star-divider">✦ ✧ ✦ ✧ ✦ ✧ ✦ ✧ ✦ ✧ ✦</div>
+<div class="butterfly-div">🦋 · · · 🌸 · · · 🦋</div>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="section-inner">
+    <h2 class="section-title neon-pink reveal">About Me 💾</h2>
+    <div class="xp-window reveal">
+      <div class="xp-titlebar">
+        <span>📁 about_jaylord.exe — [Running]</span>
+        <div class="xp-buttons">
+          <div class="xp-btn xp-minimize">−</div>
+          <div class="xp-btn xp-maximize">□</div>
+          <div class="xp-btn xp-close">✕</div>
+        </div>
+      </div>
+      <div class="xp-body">
+        <div class="about-name-xp">Jaylord Franz P. Baribar</div>
+        <div class="about-role-xp">Social Media Marketing Virtual Assistant · IT Student · DOST Scholar</div>
+        <div class="about-bio">
+          Hey there! 👋 I'm Jaylord Franz — a Social Media VA with a passion for data-driven content strategy. I combine my background in Information Technology with creative storytelling to help brands grow their digital presence authentically.
+          <br><br>
+          From crafting 30-day content calendars, to producing client-ready competitor audit reports — I bring both creative spark ✨ and analytical rigor to every project. Currently a DOST Scholar at TUP-Taguig (IT), President's Lister, and published researcher — I bring academic discipline to every client deliverable.
+          <br><br>
+          When I'm not scheduling content or analyzing engagement metrics, I'm building analytics tools and AI-powered apps. Because the best SMM VA is one who understands the data behind the scroll. 📊
+        </div>
+        <div class="about-skills">
+          <span class="xp-badge">Content Planning</span>
+          <span class="xp-badge">Copywriting</span>
+          <span class="xp-badge">Graphic Design</span>
+          <span class="xp-badge">Analytics</span>
+          <span class="xp-badge">Scheduling</span>
+          <span class="xp-badge">Community Management</span>
+          <span class="xp-badge">Competitor Research</span>
+          <span class="xp-badge">Brand Strategy</span>
+        </div>
+        <div class="skills-section" id="skill-bars">
+          <div class="skill-row">
+            <div class="skill-label"><span>Content Strategy</span><span>90%</span></div>
+            <div class="skill-bar"><div class="skill-fill" data-width="90%" style="background:linear-gradient(90deg,#FF69B4,#C8A4FF);"></div></div>
+          </div>
+          <div class="skill-row">
+            <div class="skill-label"><span>Canva & Graphic Design</span><span>90%</span></div>
+            <div class="skill-bar"><div class="skill-fill" data-width="90%" style="background:linear-gradient(90deg,#FFE135,#FF6B6B);"></div></div>
+          </div>
+          <div class="skill-row">
+            <div class="skill-label"><span>Analytics & Reporting</span><span>80%</span></div>
+            <div class="skill-bar"><div class="skill-fill" data-width="80%" style="background:linear-gradient(90deg,#A8D8FF,#C8A4FF);"></div></div>
+          </div>
+          <div class="skill-row">
+            <div class="skill-label"><span>Copywriting</span><span>95%</span></div>
+            <div class="skill-bar"><div class="skill-fill" data-width="95%" style="background:linear-gradient(90deg,#FF69B4,#FFE135);"></div></div>
+          </div>
+        </div>
+        <br>
+        <div style="margin-top:12px;display:flex;gap:12px;flex-wrap:wrap;">
+          <a href="https://docs.google.com/document/d/1nFWwyaR6XFeKP6wOAPQ-8SoWeATE2lGD/edit?usp=sharing&ouid=104673950279130180908&rtpof=true&sd=true" target="_blank" class="download-cv-btn">💾 Download CV</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="star-divider">✦ ✧ ✦ ✧ ✦ ✧ ✦ ✧ ✦ ✧ ✦</div>
+
+<!-- SERVICES -->
+<section id="services">
+  <div class="section-inner">
+    <h2 class="section-title neon-yellow reveal">What I Do 🎨</h2>
+    <div class="services-grid">
+      <div class="service-card reveal" style="transition-delay:0.1s;">
+        <span class="service-icon">📅</span>
+        <h3>Content Calendar Management</h3>
+        <p>30-day and monthly content plans tailored to your brand voice, posting cadence, and platform algorithm strategy.</p>
+      </div>
+      <div class="service-card reveal" style="transition-delay:0.2s;">
+        <span class="service-icon">🎨</span>
+        <h3>Graphic Design (Canva)</h3>
+        <p>On-brand visual content for Instagram, Facebook, and more. Posts, stories, reels covers, and campaign assets.</p>
+      </div>
+      <div class="service-card reveal" style="transition-delay:0.3s;">
+        <span class="service-icon">⏰</span>
+        <h3>Social Media Scheduling</h3>
+        <p>Your content goes live at the perfect time, every time, without the stress.</p>
+      </div>
+      <div class="service-card reveal" style="transition-delay:0.4s;">
+        <span class="service-icon">🔍</span>
+        <h3>Competitor Research & Strategy</h3>
+        <p>In-depth competitive audits with actionable insights, gap analysis, and platform-specific strategic recommendations.</p>
+      </div>
+      <div class="service-card reveal" style="transition-delay:0.5s;">
+        <span class="service-icon">✍️</span>
+        <h3>Copywriting & Captioning</h3>
+        <p>Scroll-stopping captions, hashtag strategy, and brand voice consistency across every post and platform.</p>
+      </div>
+      <div class="service-card reveal" style="transition-delay:0.6s;">
+        <span class="service-icon">💬</span>
+        <h3>Community Engagement</h3>
+        <p>Timely responses, DM management, comment moderation — building loyal communities that convert.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="butterfly-div">🌸 · · · 💫 · · · 🌸</div>
+
+<!-- PROJECTS -->
+<section id="projects">
+  <div class="section-inner">
+    <h2 class="section-title neon-lavender reveal">My Work 🪩</h2>
+    <div class="projects-grid">
+      
+      <div class="project-card reveal" style="transition-delay:0.1s;" onclick="openModal('proj1')">
+        <div class="project-num">01</div>
+        <div class="project-card-inner">
+          <span class="project-emoji">📱</span>
+          <h3>Mock Brand Content Calendar</h3>
+          <p>30-day Instagram + Facebook content plan for a brand — complete with captions, hashtags, and scheduling strategy.</p>
+          <div class="project-tags">
+            <span class="ptag">Content Planning</span>
+            <span class="ptag">Copywriting</span>
+            <span class="ptag">Hashtag Strategy</span>
+            <span class="ptag">Scheduling</span>
+          </div>
+          <div class="project-cta-hint">🖱️ Click to explore →</div>
+        </div>
+      </div>
+
+      <div class="project-card reveal" style="transition-delay:0.2s;" onclick="openModal('proj2')">
+        <div class="project-num">02</div>
+        <div class="project-card-inner">
+          <span class="project-emoji">📊</span>
+          <h3>Competitor Audit + Strategy Report</h3>
+          <p>Executive-level 6-page competitive analysis — Apple, Samsung, Xiaomi benchmarked across Instagram and LinkedIn.</p>
+          <div class="project-tags">
+            <span class="ptag">Analytics</span>
+            <span class="ptag">Research</span>
+            <span class="ptag">Strategy</span>
+            <span class="ptag">Reporting</span>
+          </div>
+          <div class="project-cta-hint">🖱️ Click to explore →</div>
+        </div>
+      </div>
+
+      <div class="project-card reveal" style="transition-delay:0.3s;" onclick="openModal('proj3')">
+        <div class="project-num">03</div>
+        <div class="project-card-inner">
+          <span class="project-emoji">💄</span>
+          <h3>Popique Beauty — Instagram Posts</h3>
+          <p>Canva-designed social media posts for real brand Popique Beauty — bold, on-brand, and scroll-stopping.</p>
+          <div class="project-tags">
+            <span class="ptag">Graphic Design</span>
+            <span class="ptag">Canva</span>
+            <span class="ptag">Brand Consistency</span>
+            <span class="ptag">Content Creation</span>
+          </div>
+          <div class="project-cta-hint">🖱️ Click to view gallery →</div>
+        </div>
+      </div>
+
+      <div class="project-card reveal" style="transition-delay:0.4s;" onclick="openModal('proj4')">
+        <div class="project-num">04</div>
+        <div class="project-card-inner">
+          <span class="project-emoji">📥</span>
+          <h3>VA Systems + Inbox SOP Doc</h3>
+          <p>Mock Standard Operating Procedure for managing a busy entrepreneur's inbox and calendar — email triage labels, 5 template replies, a weekly scheduling workflow, and a Notion dashboard wireframe for task tracking.</p>
+          <div class="project-tags">
+            <span class="ptag">Admin & Organization</span>
+            <span class="ptag">Process Documentation</span>
+            <span class="ptag">Email Management</span>
+            <span class="ptag">Calendar Management</span>
+            <span class="ptag">Tool Proficiency</span>
+          </div>
+          <div class="project-cta-hint">🖱️ Click to explore →</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PROJECT MODALS -->
+<div class="modal-overlay" id="modal-proj1" onclick="closeModalOutside(event, 'proj1')">
+  <div class="modal-box">
+    <div class="modal-header">
+      <div>
+        <div class="modal-badge">PROJECT 01 · CONTENT STRATEGY</div>
+        <h2>Mock Brand Content Calendar 📱</h2>
+      </div>
+      <button class="modal-close" onclick="closeModal('proj1')">✕</button>
+    </div>
+    <div class="modal-body">
+      <p class="modal-desc">A complete 30-day Instagram + Facebook content calendar developed for a real estate brand. This project demonstrates full-cycle content strategy — from brand voice definition to daily post scheduling, caption writing, and hashtag research.</p>
+      <p class="modal-desc">The calendar includes content pillars, visual direction notes, caption drafts for every post, platform-specific scheduling strategy, and 3 rotating hashtag sets categorized by reach tier. Built in Excel with conditional formatting for visual clarity.</p>
+      <h4 style="color:var(--yellow);font-family:'Fredoka One',sans-serif;margin-bottom:12px;">Skills Demonstrated</h4>
+      <div class="modal-skills">
+        <span class="modal-skill">Content Planning</span>
+        <span class="modal-skill">Copywriting</span>
+        <span class="modal-skill">Hashtag Strategy</span>
+        <span class="modal-skill">Scheduling</span>
+        <span class="modal-skill">Brand Voice</span>
+        <span class="modal-skill">Microsoft Excel</span>
+      </div>
+      <a href="https://docs.google.com/spreadsheets/d/1DeB1sV4mXzFlBTyJEuupMJjhhs13s_Jg/edit?usp=sharing&ouid=104673950279130180908&rtpof=true&sd=true" target="_blank" class="modal-btn">📄 View Calendar</a>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-proj2" onclick="closeModalOutside(event, 'proj2')">
+  <div class="modal-box">
+    <div class="modal-header">
+      <div>
+        <div class="modal-badge">PROJECT 02 · COMPETITOR ANALYSIS</div>
+        <h2>Competitor Audit + Strategy Report 📊</h2>
+      </div>
+      <button class="modal-close" onclick="closeModal('proj2')">✕</button>
+    </div>
+    <div class="modal-body">
+      <p class="modal-desc">A client-facing 6-page competitive analysis benchmarking Apple, Samsung, and Xiaomi across Instagram and LinkedIn. Covers posting cadence, content mix, engagement patterns, brand positioning, and audience sentiment.</p>
+      <p class="modal-desc">Delivered with brand deep-dives, gap analysis, and 6 prioritized strategic recommendations mapped to measurable content objectives. Includes a 14-day cross-platform content calendar — demonstrating full-cycle strategy from audit through execution planning.</p>
+      <div style="background:rgba(255,105,180,0.05);border:1px solid rgba(255,105,180,0.2);border-radius:12px;padding:16px;margin-bottom:20px;">
+        <div style="color:var(--pink);font-family:'Fredoka One',sans-serif;margin-bottom:10px;">📋 Report Highlights</div>
+        <ul style="color:#aaa;font-size:13px;line-height:1.8;padding-left:20px;">
+          <li>3 Competitor Brand Deep-Dives (Apple, Samsung, Xiaomi)</li>
+          <li>Cross-platform engagement rate analysis</li>
+          <li>Content mix & posting frequency benchmarks</li>
+          <li>6 Prioritized Strategic Recommendations</li>
+          <li>14-Day Content Calendar (IG + LinkedIn)</li>
+          <li>Executive-ready formatting & design</li>
+        </ul>
+      </div>
+      <h4 style="color:var(--yellow);font-family:'Fredoka One',sans-serif;margin-bottom:12px;">Skills Demonstrated</h4>
+      <div class="modal-skills">
+        <span class="modal-skill">Analytics</span>
+        <span class="modal-skill">Competitive Research</span>
+        <span class="modal-skill">Strategic Thinking</span>
+        <span class="modal-skill">Reporting</span>
+        <span class="modal-skill">Data Analysis</span>
+        <span class="modal-skill">Content Strategy</span>
+      </div>
+      <a href="https://docs.google.com/document/d/1AYAoGIYwwxikQghBlr-UsYiiI6ZsXJCH/edit?usp=sharing&ouid=104673950279130180908&rtpof=true&sd=true" target="_blank" class="modal-btn">📄 View Report</a>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-proj3" onclick="closeModalOutside(event, 'proj3')">
+  <div class="modal-box">
+    <div class="modal-header">
+      <div>
+        <div class="modal-badge">PROJECT 03 · GRAPHIC DESIGN</div>
+        <h2>Popique Beauty — Instagram Posts 💄</h2>
+      </div>
+      <button class="modal-close" onclick="closeModal('proj3')">✕</button>
+    </div>
+    <div class="modal-body">
+      <p class="modal-desc">Canva-designed Instagram posts for real Philippine beauty brand Popique Beauty. Each post is crafted to match the brand's bold, vibrant aesthetic while communicating product benefits clearly and compellingly.</p>
+      
+      <!-- CAROUSEL -->
+      <div class="carousel" id="popique-carousel">
+        <button class="carousel-btn prev" onclick="carouselPrev()">‹</button>
+        <div class="carousel-inner" id="carousel-inner">
+          <div class="carousel-slide"><img src="Popique Promotion.png">Popique_Promotion.png</a> alt="Popique - Glow Up Your Lip Game"></div>
+          <div class="carousel-slide"><img src="Popique Showcase.png" alt="Popique - Stay Dewy Toning Essence"></div>
+          <div class="carousel-slide"><img src="Popique Showcase 2.png" alt="Popique - Sunshine is Our Shade"></div>
+        </div>
+        <button class="carousel-btn next" onclick="carouselNext()">›</button>
+      </div>
+      <div class="carousel-nav">
+        <div class="carousel-dot active" onclick="goToSlide(0)"></div>
+        <div class="carousel-dot" onclick="goToSlide(1)"></div>
+        <div class="carousel-dot" onclick="goToSlide(2)"></div>
+      </div>
+      
+      <br>
+      <h4 style="color:var(--yellow);font-family:'Fredoka One',sans-serif;margin-bottom:12px;">Skills Demonstrated</h4>
+      <div class="modal-skills">
+        <span class="modal-skill">Graphic Design</span>
+        <span class="modal-skill">Canva</span>
+        <span class="modal-skill">Copywriting</span>
+        <span class="modal-skill">Content Creation</span>
+        <span class="modal-skill">Brand Consistency</span>
+        <span class="modal-skill">Visual Storytelling</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-proj4" onclick="closeModalOutside(event, 'proj4')">
+  <div class="modal-box">
+    <div class="modal-header">
+      <div>
+        <div class="modal-badge">PROJECT 04 · VA SYSTEMS · PROCESS DOCUMENTATION</div>
+        <h2>VA Systems + Inbox SOP Doc 📥</h2>
+      </div>
+      <button class="modal-close" onclick="closeModal('proj4')">✕</button>
+    </div>
+    <div class="modal-body">
+      <p class="modal-desc">A complete Standard Operating Procedure for managing a busy entrepreneur's inbox and calendar — covering email triage, template replies, weekly scheduling, and a full Notion dashboard blueprint. Built so any VA can plug in on day one without handholding.</p>
+      <div style="background:rgba(255,225,53,0.05);border:1px solid rgba(255,225,53,0.2);border-radius:12px;padding:16px;margin-bottom:20px;">
+        <div style="color:var(--yellow);font-family:'Fredoka One',sans-serif;margin-bottom:10px;">📋 Document Contents</div>
+        <ul style="color:#aaa;font-size:13px;line-height:1.8;padding-left:20px;">
+          <li>Email triage label system + color-coded decision tree</li>
+          <li>5 ready-to-send template replies (meeting requests, declines, follow-ups & more)</li>
+          <li>Day-by-day weekly scheduling workflow with buffer time rules</li>
+          <li>Full Notion dashboard wireframe — 5 pages with database specs</li>
+          <li>VA onboarding checklist covering Day 1 through Day 3</li>
+        </ul>
+      </div>
+      <h4 style="color:var(--yellow);font-family:'Fredoka One',sans-serif;margin-bottom:12px;">Skills Demonstrated</h4>
+      <div class="modal-skills">
+        <span class="modal-skill">Admin & Organization</span>
+        <span class="modal-skill">Process Documentation</span>
+        <span class="modal-skill">Email Management</span>
+        <span class="modal-skill">Calendar Management</span>
+        <span class="modal-skill">Notion</span>
+        <span class="modal-skill">Tool Proficiency</span>
+      </div>
+      <a href="https://docs.google.com/document/d/1xTI5AkyHrDLVSSOvo_zVMn86pW_uZZDC/edit?usp=sharing&ouid=104673950279130180908&rtpof=true&sd=true" class="modal-btn" target="_blank" rel="noopener noreferrer"> 📋 View SOP Document</a>
+    </div>
+  </div>
+</div>
+
+<div class="star-divider">✦ ✧ ✦ ✧ ✦ ✧ ✦ ✧ ✦ ✧ ✦</div>
+
+<!-- TOOLS & SKILLS -->
+<section id="tools">
+  <div class="section-inner">
+    <h2 class="section-title neon-pink reveal">Tools & Platforms 🛠️</h2>
+    <div class="tools-container" id="tools-container">
+      <div class="tool-pill"><i class="fa-solid fa-palette"></i> Canva</div>
+      <div class="tool-pill"><i class="fa-solid fa-table"></i> Google Sheets</div>
+      <div class="tool-pill"><i class="fa-solid fa-film"></i> CapCut</div>
+      <div class="tool-pill"><i class="fa-solid fa-robot"></i> ChatGPT</div>
+      <div class="tool-pill"><i class="fa-brands fa-instagram"></i> Instagram</div>
+      <div class="tool-pill"><i class="fa-brands fa-facebook"></i> Facebook</div>
+      <div class="tool-pill"><i class="fa-brands fa-linkedin"></i> LinkedIn</div>
+      <div class="tool-pill"><i class="fa-brands fa-tiktok"></i> TikTok</div>
+      <div class="tool-pill"><i class="fa-solid fa-chart-line"></i> Analytics</div>
+      <div class="tool-pill"><i class="fa-brands fa-google"></i> Google Workspace</div>
+      <div class="tool-pill"><i class="fa-solid fa-file-excel"></i> Microsoft Excel</div>
+    </div>
+  </div>
+</section>
+
+<div class="butterfly-div">🦋 · 💎 · 🦋 · 💎 · 🦋</div>
+
+<!-- TESTIMONIALS -->
+<section id="testimonials">
+  <div class="section-inner">
+    <h2 class="section-title neon-yellow reveal">What Clients Say 💬</h2>
+    <div class="aim-window reveal">
+      <div class="aim-titlebar">
+        <span>💬</span>
+        <span>JaylordFranzVA — Instant Messages (3 unread)</span>
+      </div>
+      <div class="aim-body">
+        
+        <div class="chat-msg incoming">
+          <span class="chat-handle">brandmanager_sarah:</span>
+          <div class="chat-bubble">
+            Working with Jaylord was a game-changer for our brand. He delivered our entire content calendar 3 days early with captions that actually sounded like US. The hashtag strategy alone doubled our reach in the first week. 🙌
+          </div>
+          <div class="stars">★★★★★</div>
+        </div>
+
+        <div class="chat-msg outgoing">
+          <span class="chat-handle">fitness_startup_ceo:</span>
+          <div class="chat-bubble">
+            The competitor audit Jaylord produced was on par with what an agency would charge 5x more for. Detailed, strategic, and came with a full content plan. We implemented his recommendations and saw 40% more engagement within a month.
+          </div>
+          <div class="stars">★★★★★</div>
+        </div>
+
+        <div class="chat-msg incoming">
+          <span class="chat-handle">ecomm_founder_ph:</span>
+          <div class="chat-bubble">
+            I needed someone who could handle our Canva graphics AND strategy — Jaylord does both beautifully. The Popique-style posts he made for us were clean, on-brand, and performed way better than what we were doing before. Highly recommend! 💖
+          </div>
+          <div class="stars">★★★★★</div>
+        </div>
+
+      </div>
+      <div class="aim-toolbar">
+        <span>⚡ JaylordFranzVA is online</span>
+        <span>Available for hire ✓</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="star-divider">✦ ✧ ✦ ✧ ✦ ✧ ✦ ✧ ✦ ✧ ✦</div>
+
+<!-- CONTACT -->
+<section id="contact">
+  <div class="section-inner">
+    <h2 class="section-title neon-pink reveal">Let's Work Together 💌</h2>
+    <div class="contact-wrapper">
+      <div class="contact-info reveal">
+        <h3>Ready to grow your brand? ✨</h3>
+        <p>Whether you need a full content strategy, stunning Canva graphics, or someone to finally organize that chaotic posting schedule — I've got you. Let's turn your social media from a side thought into your #1 sales channel.</p>
+        <div class="contact-links">
+          <a href="mailto:jaylordfranz.baribar1@gmail.com" class="contact-link">
+            <i class="fa-solid fa-envelope"></i>
+            jaylordfranz.baribar1@gmail.com
+          </a>
+          <a href="https://linkedin.com" target="_blank" class="contact-link">
+            <i class="fa-brands fa-linkedin"></i>
+            https://www.linkedin.com/in/jaylord-franz-baribar-30663337b/
+          </a>
+          <a href="tel:+639998168309" class="contact-link">
+            <i class="fa-solid fa-phone"></i>
+            +63 999 816 8309
+          </a>
+        </div>
+      </div>
+      <div class="reveal" style="transition-delay:0.2s;">
+        <div class="contact-form">
+          <input type="text" placeholder="Your Name 👋">
+          <input type="email" placeholder="Your Email 📧">
+          <input type="text" placeholder="Subject ✉️">
+          <textarea placeholder="Tell me about your project... 💭"></textarea>
+          <button class="send-btn" onclick="launchConfetti(this)">Send Message 💌</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer id="footer">
+  <div class="footer-name">Jaylord Franz Baribar</div>
+  <div class="footer-tag">✦ SMM VIRTUAL ASSISTANT · CONTENT STRATEGIST · CANVA DESIGNER ✦</div>
+  <div class="footer-socials">
+    <a href="mailto:jaylordfranz.baribar1@gmail.com"><i class="fa-solid fa-envelope"></i></a>
+    <a href="#"><i class="fa-brands fa-linkedin"></i></a>
+    <a href="#"><i class="fa-brands fa-instagram"></i></a>
+    <a href="#"><i class="fa-brands fa-github"></i></a>
+  </div>
+  <div class="footer-retro">
+    <span>🌐 You are visitor #000000</span>
+    <span>💾 Best viewed in 1024×768</span>
+    <span>🔮 Site Loading… Please Wait</span>
+    <span>🦋 Est. 2026</span>
+  </div>
+  <div class="footer-copy">Crafted with <span>💖</span> by Jaylord Franz Baribar · Taguig, Philippines</div>
+</footer>
+
+<script>
+// ============ LOADING SCREEN ============
+const sysMessages = [
+  'Initializing portfolio.exe...',
+  'Loading assets... OK',
+  'Mounting content calendars... OK',
+  'Connecting to Canva servers... OK',
+  'Activating Y2K mode... ★ DONE ★',
+];
+let msgIdx = 0;
+const sysDiv = document.getElementById('sys-lines');
+const fill = document.getElementById('progress-fill');
+const loadLabel = document.getElementById('loading-label');
+
+function addSysLine() {
+  if (msgIdx < sysMessages.length) {
+    const d = document.createElement('div');
+    d.textContent = '> ' + sysMessages[msgIdx++];
+    d.style.animationDelay = '0s';
+    d.style.opacity = '1';
+    sysDiv.appendChild(d);
+    setTimeout(addSysLine, 350);
+  }
+}
+setTimeout(addSysLine, 200);
+
+let prog = 0;
+const progInterval = setInterval(() => {
+  prog += Math.random() * 15 + 5;
+  if (prog > 100) prog = 100;
+  fill.style.width = prog + '%';
+  loadLabel.textContent = `Loading... ${'█'.repeat(Math.floor(prog/10))}${'░'.repeat(10-Math.floor(prog/10))} ${Math.floor(prog)}%`;
+  if (prog >= 100) {
+    clearInterval(progInterval);
+    setTimeout(() => {
+      const ls = document.getElementById('loading-screen');
+      ls.style.transition = 'opacity 0.6s';
+      ls.style.opacity = '0';
+      setTimeout(() => ls.style.display = 'none', 600);
+    }, 400);
+  }
+}, 180);
+
+// ============ MARQUEE ============
+const marqueeText = ['✦ JAYLORD FRANZ', '✦ SMM VIRTUAL ASSISTANT', '✦ AVAILABLE FOR HIRE', '✦ CANVA DESIGNER', '✦ CONTENT STRATEGIST', '✦ DOST SCHOLAR', '✦ TAGUIG, PH'];
+const mi = document.getElementById('marquee-inner');
+let mText = '';
+for (let i = 0; i < 3; i++) {
+  marqueeText.forEach(t => { mText += `<span>${t}</span>`; });
+}
+mi.innerHTML = mText;
+
+// ============ CUSTOM CURSOR ============
+const cursor = document.getElementById('cursor');
+let trailTimeout;
+document.addEventListener('mousemove', e => {
+  cursor.style.left = e.clientX + 'px';
+  cursor.style.top = e.clientY + 'px';
+  
+  clearTimeout(trailTimeout);
+  trailTimeout = setTimeout(() => {
+    const star = document.createElement('div');
+    star.className = 'cursor-star';
+    const symbols = ['★','✦','✧','⭐','💫','✨'];
+    star.textContent = symbols[Math.floor(Math.random() * symbols.length)];
+    star.style.left = (e.clientX - 8) + 'px';
+    star.style.top = (e.clientY - 8) + 'px';
+    star.style.color = ['#FF69B4','#FFE135','#C8A4FF','#A8D8FF'][Math.floor(Math.random()*4)];
+    document.body.appendChild(star);
+    setTimeout(() => star.remove(), 800);
+  }, 30);
+});
+
+// ============ NAVBAR SHRINK ============
+window.addEventListener('scroll', () => {
+  const nav = document.getElementById('navbar');
+  nav.classList.toggle('shrunk', window.scrollY > 80);
+});
+
+// ============ MOBILE NAV ============
+function toggleMobile() {
+  document.getElementById('mobile-nav').classList.toggle('open');
+}
+
+// ============ TYPEWRITER ============
+const phrases = ['Your Brand\'s Secret Weapon 💫', 'Content That Actually Converts ✨', 'Strategy Meets Creativity 🎨', 'Growing Brands, One Post at a Time 🚀'];
+let phraseIdx = 0, charIdx = 0, deleting = false;
+const tw = document.getElementById('typewriter');
+function typewrite() {
+  const current = phrases[phraseIdx];
+  if (!deleting) {
+    tw.textContent = current.substring(0, ++charIdx);
+    if (charIdx === current.length) {
+      deleting = true;
+      setTimeout(typewrite, 2000);
+      return;
+    }
+  } else {
+    tw.textContent = current.substring(0, --charIdx);
+    if (charIdx === 0) {
+      deleting = false;
+      phraseIdx = (phraseIdx + 1) % phrases.length;
+    }
+  }
+  setTimeout(typewrite, deleting ? 40 : 80);
+}
+setTimeout(typewrite, 3000);
+
+// ============ SCROLL REVEAL ============
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      e.target.classList.add('visible');
+      // Animate skill bars
+      if (e.target.querySelector && e.target.querySelector('.skill-fill')) {
+        setTimeout(() => {
+          e.target.querySelectorAll('.skill-fill').forEach(bar => {
+            bar.style.width = bar.dataset.width;
+          });
+        }, 300);
+      }
+      // Pop tool pills
+      if (e.target.id === 'tools-container' || e.target.closest('#tools-container')) {
+        document.querySelectorAll('.tool-pill').forEach((pill, i) => {
+          setTimeout(() => pill.classList.add('popped'), i * 80);
+        });
+      }
+    }
+  });
+}, { threshold: 0.15 });
+
+document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+// Observe tools container
+const toolsContainer = document.getElementById('tools-container');
+const toolsObserver = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      document.querySelectorAll('.tool-pill').forEach((pill, i) => {
+        setTimeout(() => pill.classList.add('popped'), i * 80);
+      });
+    }
+  });
+}, { threshold: 0.2 });
+if (toolsContainer) toolsObserver.observe(toolsContainer);
+
+// ============ CONFETTI ============
+function launchConfetti(btn) {
+  const colors = ['#FF69B4','#FFE135','#C8A4FF','#A8D8FF','#FF6B6B','#39FF14'];
+  const rect = btn.getBoundingClientRect();
+  for (let i = 0; i < 40; i++) {
+    const piece = document.createElement('div');
+    piece.className = 'confetti-piece';
+    piece.style.background = colors[Math.floor(Math.random() * colors.length)];
+    piece.style.left = (rect.left + rect.width/2 + (Math.random()-0.5)*100) + 'px';
+    piece.style.top = rect.top + 'px';
+    piece.style.animationDuration = (0.8 + Math.random() * 0.8) + 's';
+    piece.style.animationDelay = (Math.random() * 0.3) + 's';
+    document.body.appendChild(piece);
+    setTimeout(() => piece.remove(), 2000);
+  }
+}
+
+// ============ MODALS ============
+function openModal(id) {
+  document.getElementById('modal-' + id).classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+function closeModal(id) {
+  document.getElementById('modal-' + id).classList.remove('open');
+  document.body.style.overflow = '';
+}
+function closeModalOutside(e, id) {
+  if (e.target === document.getElementById('modal-' + id)) closeModal(id);
+}
+
+// ============ CAROUSEL ============
+let carouselIdx = 0;
+function updateCarousel() {
+  document.getElementById('carousel-inner').style.transform = `translateX(-${carouselIdx * 100}%)`;
+  document.querySelectorAll('.carousel-dot').forEach((d, i) => {
+    d.classList.toggle('active', i === carouselIdx);
+  });
+}
+function carouselNext() { carouselIdx = (carouselIdx + 1) % 3; updateCarousel(); }
+function carouselPrev() { carouselIdx = (carouselIdx - 1 + 3) % 3; updateCarousel(); }
+function goToSlide(i) { carouselIdx = i; updateCarousel(); }
+setInterval(() => { if (document.getElementById('modal-proj3').classList.contains('open')) carouselNext(); }, 4000);
+
+// ============ RIGHT CLICK MENU ============
+const ctxMenu = document.getElementById('ctx-menu');
+document.addEventListener('contextmenu', e => {
+  e.preventDefault();
+  ctxMenu.style.left = Math.min(e.clientX, window.innerWidth - 200) + 'px';
+  ctxMenu.style.top = Math.min(e.clientY, window.innerHeight - 200) + 'px';
+  ctxMenu.style.display = 'block';
+});
+document.addEventListener('click', () => ctxMenu.style.display = 'none');
+function ctxClose() { ctxMenu.style.display = 'none'; }
+
+// ============ KEYBOARD ESC ============
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') {
+    ['proj1','proj2','proj3','proj4'].forEach(id => closeModal(id));
+  }
+});
+</script>
+</body>
+</html>
